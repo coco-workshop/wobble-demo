@@ -2,7 +2,7 @@
 
 This repo shows still pictures on a stock CoCo 3 in the GIME's tallest 16-colour mode, **320×225**, with more colours than the 16-entry palette by mixing two fields.
 
-It is a CoCo 3 version of Simon Jonassen's CoCo 1/2 *Wobblemode*. On every other 60 Hz field, one frame buffer is moved down by a single line. On the CoCo 3, this is done with the GIME vertical offset register. This version also swaps between two 16-colour palettes.
+It is a CoCo 3 version of *Wobblemode*, the CoCo 1/2 technique by Simon Jonassen, with its encoder and tooling by John Christopher (see [Credits](#credits)). On every other 60 Hz field, one frame buffer is moved down by a single line. On the CoCo 3, this is done with the GIME vertical offset register. This version also swaps between two 16-colour palettes.
 
 | | field A (even fields) | field B (odd fields) |
 |---|---|---|
@@ -105,6 +105,17 @@ These options are experimental:
 * On the test display, some pairs with large hue changes (green against magenta) looked steadier than smaller brightness changes. A per-channel brightness model fitted to those observations did not hold up against the `LEVELS` card. We don't yet have a model that predicts what looks steady.
 * Could the two palettes be built as brightness "ladders", so that brightness can change down the screen with no field-to-field difference? Under investigation.
 
+## Credits
+
+* **Wobblemode**, the technique this demo is based on: **Simon Jonassen**, who created it and wrote the display kernel for the stock CoCo 1/2.
+* **Wobblemode's subpixel encoder and conversion tools** (CoCo 1/2): **John Christopher**, working with Simon Jonassen.
+* The description we followed: their write-up *"Wobblemode: High-Color Subpixel Display Synthesis on the Stock TRS-80 Color Computer 1 & 2"*.
+
+This repo is an independent CoCo 3 implementation based on that write-up. It contains no code, data or pictures from the original. The kernel, encoder and test pictures were written for this project. [Differences from the original Wobblemode](#differences-from-the-original-wobblemode) lists where it departs from the write-up.
+
 ## Licence
 
-Software GPL-3.0-or-later; documentation CC BY-SA 4.0. The technique credits Simon Jonassen's Wobblemode (CoCo 1/2).
+* **Software** (`src/`, `tools/`, `build.sh`): GPL-3.0-or-later. See [`LICENSE`](LICENSE).
+* **Documentation and pictures** (`README.md`, `CHANGELOG.md`, `docs/`): CC BY-SA 4.0. See [`LICENSE-CC-BY-SA-4.0.txt`](LICENSE-CC-BY-SA-4.0.txt).
+
+Copyright (C) 2026 coco-workshop. The licences cover this project's own work only. They make no claim on the original Wobblemode by Simon Jonassen and John Christopher.

@@ -9,6 +9,8 @@
 - Test tools on TESTS.DSK: FLKTEST (single-patch flicker test), LEVELS, FLICKER
 - tools: flickstat.py, levelcard.py, flickcard.py, xcheck.py, xpreview.py
 - README: flicker findings, differences from the original, verification status
+- Credits for Wobblemode (Simon Jonassen; encoder and tooling John Christopher); full licence
+  texts: LICENSE (GPL-3.0) and LICENSE-CC-BY-SA-4.0.txt (documentation)
 
 ## v0.1.0 - 2026-12-14
 - First version (not published in a repo): GIME 320x225x16 line-pair display

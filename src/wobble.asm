@@ -17,7 +17,11 @@
 * Keys: SPACE toggles the wobble (off = field A only, a plain 16-colour picture).
 * No exit: press RESET.
 *
-* Copyright (C) 2026 coco-workshop.  GPL-3.0-or-later.
+* Technique: Wobblemode by Simon Jonassen (CoCo 1/2), encoder and tooling by
+* John Christopher.  This is an independent CoCo 3 implementation.
+*
+* Copyright (C) 2026 coco-workshop.
+* SPDX-License-Identifier: GPL-3.0-or-later
 *******************************************************************************
 
 PALA    equ     $0E00           ; 16 bytes field-A palette (GIME values)

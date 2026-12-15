@@ -12,7 +12,11 @@
 * $30-$34 = physical $60000-$69FFF at CPU $4000-$DFFF), so the stack is moved
 * to $0E00 first.  BASIC is not returned to.
 *
-* Copyright (C) 2026 coco-workshop.  GPL-3.0-or-later.
+* Technique: Wobblemode by Simon Jonassen (CoCo 1/2), encoder and tooling by
+* John Christopher.  This is an independent CoCo 3 implementation.
+*
+* Copyright (C) 2026 coco-workshop.
+* SPDX-License-Identifier: GPL-3.0-or-later
 *******************************************************************************
 
 SCR     equ     $4000           ; CPU address of physical $60000 after mapping

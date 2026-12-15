@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """wobenc - encode a picture for the CoCo 3 "wobble" display (320x225, the GIME's tallest 16-colour mode).
 
+Based on Wobblemode (CoCo 1/2) by Simon Jonassen, encoder and tooling by John Christopher;
+this is an independent CoCo 3 implementation.
+
 How the display works (see README): one 4bpp frame buffer of 226 rows is shown with the GIME
 vertical offset alternating between row 0 (field A, palette PA) and row 1 (field B, palette PB)
 on every 60 Hz field.  Screen line y therefore shows
