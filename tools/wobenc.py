@@ -136,11 +136,18 @@ def lib():
     return _LIB
 
 
+INIT = None    # set by --init-from: start the palette search from this .WOB's palettes
+CAP = None     # set by --cap: field-to-field L* limit per pixel (pairs above it are forbidden)
+
+
 def c_encode(tlin, PA, PB, m, wf, ed):
     h, w = tlin.shape[:2]
     pl = np.ascontiguousarray(m.mix_lin[PA[:, None], PB[None, :]].reshape(256, 3), dtype=np.float32)
     pb = np.ascontiguousarray(m.mix_lab[PA[:, None], PB[None, :]].reshape(256, 3), dtype=np.float32)
-    pf = np.ascontiguousarray((wf * m.flick[PA[:, None], PB[None, :]]).reshape(256), dtype=np.float32)
+    pf = wf * m.flick[PA[:, None], PB[None, :]]
+    if CAP is not None:
+        pf = pf + np.where(np.sqrt(m.flick[PA[:, None], PB[None, :]]) > CAP, 1e6, 0.0)
+    pf = np.ascontiguousarray(pf.reshape(256), dtype=np.float32)
     buf = np.zeros((h + 1, w), dtype=np.uint8)
     cost = lib().wob_encode(w, h, np.ascontiguousarray(tlin, dtype=np.float32), pl, pb, pf, ed, buf)
     return buf, cost
@@ -191,6 +198,12 @@ def encode(img_srgb, m, wf=0.1, ed=0.8, dither=0.0, sweeps=3, log=print, wlp=0.0
     tlin = srgb_to_lin(img_srgb / 255.0)
     tlab = lin_to_lab(tlin)
     PA, PB = init_palettes(tlab, m, wf, one_palette)
+    if INIT is not None:
+        inv = {int(g): c for c, g in enumerate(m.gime)}
+        w = open(INIT, "rb").read()
+        PA = np.array([inv[b] for b in w[:16]], dtype=np.int64)
+        PB = np.array([inv[b] for b in w[16:32]], dtype=np.int64)
+        log(f"  palettes seeded from {INIT}")
     PA, PB = search_palettes(tlin, PA, PB, m, wf, sweeps, log, one_palette)
     if dither:
         # ordered offset in sRGB space, 'dither' x one 1/6 mixing step; breaks up the
@@ -235,6 +248,9 @@ def main():
                     help="with --antiphase: weight on each pixel's own flicker")
     ap.add_argument("--antiphase-h", type=float, default=0.0,
                     help="with --antiphase: share of the low-pass taken from the left neighbour (0 = vertical only)")
+    ap.add_argument("--cap", type=float, default=None,
+                    help="experimental: forbid any pixel whose two fields differ by more than CAP L*")
+    ap.add_argument("--init-from", default=None, help="experimental: seed palettes from a .WOB")
     ap.add_argument("--one-palette", action="store_true",
                     help="same palette on both fields, as in the original Wobblemode (only the 1-line shift)")
     ap.add_argument("--kernel", default="bayer4", choices=["bayer2", "bayer4", "bayer8", "checker"],
@@ -246,6 +262,9 @@ def main():
                     help="sRGB value of GIME levels 0..3 (default: as XRoar draws them)")
     a = ap.parse_args()
     m = Model([int(v) for v in a.levels.split(",")])
+    global CAP, INIT
+    CAP = a.cap
+    INIT = a.init_from
     img = np.asarray(Image.open(a.inp).convert("RGB").resize((W, H), Image.LANCZOS), dtype=np.float64)
     print(f"{a.inp}:")
     buf, PA, PB = encode(img, m, a.flicker, a.ed, a.dither, a.sweeps, wlp=a.antiphase, wraw=a.raw_flicker, hlp=a.antiphase_h, one_palette=a.one_palette, kernel=a.kernel)
