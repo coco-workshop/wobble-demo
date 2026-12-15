@@ -71,7 +71,7 @@ To build, you need gcc, Python 3 with numpy and Pillow, and lwasm (lwtools 4.25)
 
 Each column is a chain: row *y* is the field-A colour of line *y* and the field-B colour of line *y−1*. That makes the choice of indices an exact Viterbi problem with 16 states per row, minimising CIELAB error plus `--flicker` × (field-to-field L\* difference)². The two palettes come from a greedy search over the 64 GIME colours for each of the 32 slots. Dithering uses an ordered pattern (`--kernel bayer2|bayer4|bayer8|checker`, `--dither`) plus light column-to-column error diffusion (`--ed`).
 
-The colours are mixed in linear light, so a channel's average depends on its unordered pair of levels: 0+2 is not 1+1. Level values default to how XRoar draws them (sRGB 2, 71, 166, 253, measured from XRoar's window); `--levels` changes them.
+The colours are mixed in linear light, so a channel's average depends on its unordered pair of levels: 0+2 is not 1+1. Level values default to how XRoar draws them (sRGB 2, 71, 166, 253, measured from XRoar's window). `--display rgbtohdmi-ega` uses the RGBtoHDMI analog board's "RrGgBb (EGA)" palette instead (0, 85, 170, 255, from its source code). `--levels` sets any other values.
 
 These options are experimental:
 * `--one-palette`: the same palette on both fields, as in the original Wobblemode.

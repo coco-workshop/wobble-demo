@@ -25,7 +25,8 @@ colours, heavy 30 Hz flicker).  --one-palette and --antiphase are experimental o
 
 Usage:
   wobenc.py IN.png OUT.WOB [--preview PREFIX] [--flicker W] [--dither A] [--kernel K]
-            [--ed S] [--sweeps N] [--levels a,b,c,d] [--one-palette] [--antiphase W]
+            [--ed S] [--sweeps N] [--display xroar|rgbtohdmi-ega] [--levels a,b,c,d]
+            [--one-palette] [--antiphase W]
 
 OUT.WOB layout: PA (16 bytes, GIME palette values) | PB (16 bytes) | 226 rows x 160 bytes.
 """
@@ -64,6 +65,20 @@ def lin_to_lab(c):
 def gime_value(r, g, b):
     """GIME palette byte for 2-bit levels r,g,b: bits 5..0 = R1 G1 B1 R0 G0 B0."""
     return ((r >> 1) << 5) | ((g >> 1) << 4) | ((b >> 1) << 3) | ((r & 1) << 2) | ((g & 1) << 1) | (b & 1)
+
+
+# On-screen sRGB value of GIME levels 0..3 for known display paths.
+#   xroar         : XRoar 1.13.1, measured from its window
+#   rgbtohdmi-ega : RGBtoHDMI analog board, palette "RrGgBb (EGA)" (00/55/AA/FF per channel,
+#                   from its source, src/osd.c; assumes the high comparator feeds the upper bit)
+DISPLAYS = {"xroar": (2, 71, 166, 253), "rgbtohdmi-ega": (0, 85, 170, 255)}
+
+
+def levels_from_args(display, levels):
+    """--levels a,b,c,d wins; otherwise the named --display."""
+    if levels:
+        return [int(v) for v in levels.split(",")]
+    return list(DISPLAYS[display])
 
 
 class Model:
@@ -245,10 +260,12 @@ def main():
     ap.add_argument("--ed", type=float, default=0.3, help="column error-diffusion strength (0 = off)")
     ap.add_argument("--dither", type=float, default=1.0, help="ordered dither amplitude (0 = off)")
     ap.add_argument("--sweeps", type=int, default=3, help="palette search sweeps")
-    ap.add_argument("--levels", default="2,71,166,253",
-                    help="sRGB value of GIME levels 0..3 (default: as XRoar draws them)")
+    ap.add_argument("--display", default="xroar", choices=sorted(DISPLAYS),
+                    help="display path whose level values to use (default xroar)")
+    ap.add_argument("--levels", default=None,
+                    help="sRGB value of GIME levels 0..3 as a,b,c,d (overrides --display)")
     a = ap.parse_args()
-    m = Model([int(v) for v in a.levels.split(",")])
+    m = Model(levels_from_args(a.display, a.levels))
     img = np.asarray(Image.open(a.inp).convert("RGB").resize((W, H), Image.LANCZOS), dtype=np.float64)
     print(f"{a.inp}:")
     buf, PA, PB = encode(img, m, a.flicker, a.ed, a.dither, a.sweeps, wlp=a.antiphase, wraw=a.raw_flicker, hlp=a.antiphase_h, one_palette=a.one_palette, kernel=a.kernel)

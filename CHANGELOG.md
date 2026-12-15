@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (branch display-levels)
+- `--display xroar|rgbtohdmi-ega` in wobenc.py and flickstat.py selects the on-screen level
+  values by name: XRoar (2, 71, 166, 253, measured) or the RGBtoHDMI analog board with
+  palette "RrGgBb (EGA)" (0, 85, 170, 255, from its source). `--levels` still overrides.
+  Default unchanged (xroar); default build output identical to v0.2.0
+
 ## v0.2.0 - 2026-12-14
 - Default encoder setting keeps the two fields close in brightness (`--flicker 4`): v0.1.0
   flickered heavily on a real CoCo 3 -> RGBtoHDMI -> IPS LCD. Some edge shimmer remains (see README)
