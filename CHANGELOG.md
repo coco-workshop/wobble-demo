@@ -6,6 +6,8 @@
 - New encoder options: `--one-palette` (as in the original Wobblemode), `--kernel`
   (bayer2/4/8, checker), `--antiphase` (experimental)
 - Colour count reports distinct averaged colours (unordered level pairs per channel)
+- With the wobble off (SPACE), the two fields are shown one at a time, switching every
+  second (60 fields), instead of field A only
 - Test tools on TESTS.DSK: FLKTEST (single-patch flicker test), LEVELS, FLICKER
 - tools: flickstat.py, levelcard.py, flickcard.py, xcheck.py, xpreview.py
 - README: flicker findings, differences from the original, verification status

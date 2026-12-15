@@ -38,7 +38,7 @@ These numbers are computed from the encoded pictures with `tools/flickstat.py`, 
 LOADM"SPHERES":EXEC        (or LOADM"CHART":EXEC)
 ```
 
-* **SPACE** switches the wobble off and on. When it is off, only field A is shown: a steady 16-colour picture, but its palette was chosen for the pair, not as a best 16-colour image.
+* **SPACE** switches the wobble off and on. When it is off, the two fields are shown one at a time: field A for one second (60 fields), then field B for one second, and so on, so each half of the picture can be inspected on its own. Each is a steady 16-colour picture, but the palettes were chosen for the pair, not as best 16-colour images.
 * **RESET** exits.
 
 Each BIN loads its 36,160-byte picture into physical `$60000–$68D3F` (MMU blocks `$30–$34`), so a 128K CoCo 3 is enough.
@@ -89,7 +89,8 @@ These options are experimental:
 
 **Measured in XRoar 1.13.1** (CoCo 3, RGB):
 * Every capture of SPHERES, CHART, LEVELS and FLICKER matched the encoder's model of field A or field B exactly, pixel for pixel, with all 225 lines visible.
-* Captures alternated between the fields while the wobble was on; after SPACE, all were field A.
+* Captures alternated between the fields while the wobble was on.
+* With the wobble off (SPHERES, 97 timestamped captures over 5.2 s): field A for about 1.0 s after the key press, then B, A, B, A, with each switch 0.96–1.03 s after the last (capture timing accurate to about ±0.05 s). After SPACE again, the fields alternated every field.
 * `FLKTEST`: for pairs 1–8, the patch showed exactly that pair's colours and the marker followed SPACE. Pairs 9–16 were not stepped through in XRoar.
 
 **Observed on real hardware** (CoCo 3 → RGBtoHDMI → IPS LCD): the flicker findings above. These are visual judgements on one display, not instrument measurements.

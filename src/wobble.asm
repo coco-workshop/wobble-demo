@@ -14,7 +14,9 @@
 * The picture and both palettes are put in place by LOADM (see tools/mkbin.py):
 * the picture is streamed through an MMU window at $4000, PA/PB land at PALA.
 *
-* Keys: SPACE toggles the wobble (off = field A only, a plain 16-colour picture).
+* Keys: SPACE toggles the wobble.  Off: the fields are shown one at a time,
+*       field A for 60 fields (1 s), then field B for 60 fields, and so on,
+*       so each half of the picture can be inspected on its own.
 * No exit: press RESET.
 *
 * Technique: Wobblemode by Simon Jonassen (CoCo 1/2), encoder and tooling by
@@ -28,6 +30,7 @@ PALA    equ     $0E00           ; 16 bytes field-A palette (GIME values)
 PALB    equ     $0E10           ; 16 bytes field-B palette
 VOFFA   equ     $60000/8        ; frame buffer row 0  -> $C000
 VOFFB   equ     ($60000+160)/8  ; frame buffer row 1  -> $C014
+SLOWN   equ     60              ; wobble off: fields per A/B step (60 = 1 s at 60 Hz)
 
         org     $0E20
 start   orcc    #$50            ; no interrupts: the kernel polls FS
@@ -39,7 +42,7 @@ start   orcc    #$50            ; no interrupts: the kernel polls FS
         sta     $FF01           ; PIA0 CA1 (HS): IRQ off
 
         ldx     #PALA           ; palette first, so the mode switch shows the picture
-        bsr     setpal
+        lbsr    setpal
         ldd     #VOFFA
         std     $FF9D
         lda     #$4C            ; GIME mode, MMU on, $FExx constant
@@ -57,10 +60,20 @@ loop    lda     $FF03           ; wait for FS (start of vertical blanking)
         bpl     loop
         lda     $FF02           ; acknowledge
 
-        lda     field           ; next field: A/B alternate while wobble is on
+        lda     wobon           ; wobble on: A/B alternate every field
+        beq     slow
+        lda     field
         eora    #1
-        anda    wobon
         sta     field
+        bra     show
+slow    dec     slowcnt         ; wobble off: switch A/B every SLOWN fields
+        bne     show
+        lda     #SLOWN
+        sta     slowcnt
+        lda     field
+        eora    #1
+        sta     field
+show    lda     field
         bne     fieldb
         ldd     #VOFFA
         std     $FF9D
@@ -69,7 +82,7 @@ loop    lda     $FF03           ; wait for FS (start of vertical blanking)
 fieldb  ldd     #VOFFB
         std     $FF9D
         ldx     #PALB
-dopal   bsr     setpal
+dopal   lbsr    setpal
 
         lda     #$7F            ; keyboard column 7 (SPACE is row 3)
         sta     $FF02
@@ -85,6 +98,10 @@ dopal   bsr     setpal
         lda     wobon
         eora    #1
         sta     wobon
+        bne     loop
+        clr     field           ; turning it off: start on field A for a full second
+        lda     #SLOWN
+        sta     slowcnt
         bra     loop
 
 * copy 16 palette bytes from X to the GIME palette
@@ -110,5 +127,6 @@ setpal  ldu     #$FFB0
 field   fcb     0
 wobon   fcb     1
 prevkey fcb     $08
+slowcnt fcb     SLOWN
 
         end     start
