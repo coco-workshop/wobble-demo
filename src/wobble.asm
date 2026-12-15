@@ -1,0 +1,110 @@
+*******************************************************************************
+* WOBBLE - CoCo 3 line-pair colour display (after Jonassen's CoCo 1/2 Wobblemode)
+*
+* Mode: GIME 320x225, 16 colours (the tallest 16-colour graphics mode),
+*       160 bytes/row, one frame buffer of 226 rows at physical $60000.
+*
+* Every 60 Hz field, during vertical blanking, the kernel alternates:
+*   field A: vertical offset = row 0, palette PA
+*   field B: vertical offset = row 1, palette PB
+* so screen line y shows PA[row y] then PB[row y+1]; the eye averages the two.
+* 16 x 16 index pairs per line -> up to 256 perceived colours at once, each the
+* average of two of the GIME's 64 colours.
+*
+* The picture and both palettes are put in place by LOADM (see tools/mkbin.py):
+* the picture is streamed through an MMU window at $4000, PA/PB land at PALA.
+*
+* Keys: SPACE toggles the wobble (off = field A only, a plain 16-colour picture).
+* No exit: press RESET.
+*
+* Copyright (C) 2026 coco-workshop.  GPL-3.0-or-later.
+*******************************************************************************
+
+PALA    equ     $0E00           ; 16 bytes field-A palette (GIME values)
+PALB    equ     $0E10           ; 16 bytes field-B palette
+VOFFA   equ     $60000/8        ; frame buffer row 0  -> $C000
+VOFFB   equ     ($60000+160)/8  ; frame buffer row 1  -> $C014
+
+        org     $0E20
+start   orcc    #$50            ; no interrupts: the kernel polls FS
+        sta     $FFD9           ; 1.79 MHz
+        clr     $FF92           ; GIME IRQ sources off
+        clr     $FF93           ; GIME FIRQ sources off
+        lda     #$34            ; PIA0 CB1 (FS): falling edge, IRQ off
+        sta     $FF03
+        sta     $FF01           ; PIA0 CA1 (HS): IRQ off
+
+        ldx     #PALA           ; palette first, so the mode switch shows the picture
+        bsr     setpal
+        ldd     #VOFFA
+        std     $FF9D
+        lda     #$4C            ; GIME mode, MMU on, $FExx constant
+        sta     $FF90
+        lda     #$80            ; graphics, 1 line per row, 60 Hz
+        sta     $FF98
+        lda     #$7E            ; LPF=11 (225 lines), HRES=111 (160 B/row), CRES=10 (16 col)
+        sta     $FF99
+        clr     $FF9A           ; border black
+        clr     $FF9C           ; vertical scroll 0
+        clr     $FF9F           ; horizontal offset 0, no virtual width
+
+        lda     $FF02           ; clear any pending FS flag
+loop    lda     $FF03           ; wait for FS (start of vertical blanking)
+        bpl     loop
+        lda     $FF02           ; acknowledge
+
+        lda     field           ; next field: A/B alternate while wobble is on
+        eora    #1
+        anda    wobon
+        sta     field
+        bne     fieldb
+        ldd     #VOFFA
+        std     $FF9D
+        ldx     #PALA
+        bra     dopal
+fieldb  ldd     #VOFFB
+        std     $FF9D
+        ldx     #PALB
+dopal   bsr     setpal
+
+        lda     #$7F            ; keyboard column 7 (SPACE is row 3)
+        sta     $FF02
+        lda     $FF00
+        anda    #$08            ; 0 = pressed
+        tfr     a,b
+        eora    prevkey         ; changed since last field?
+        stb     prevkey
+        anda    #$08
+        beq     loop
+        tstb                    ; changed: act on the press only
+        bne     loop
+        lda     wobon
+        eora    #1
+        sta     wobon
+        bra     loop
+
+* copy 16 palette bytes from X to the GIME palette
+setpal  ldu     #$FFB0
+        ldd     ,x++
+        std     ,u++
+        ldd     ,x++
+        std     ,u++
+        ldd     ,x++
+        std     ,u++
+        ldd     ,x++
+        std     ,u++
+        ldd     ,x++
+        std     ,u++
+        ldd     ,x++
+        std     ,u++
+        ldd     ,x++
+        std     ,u++
+        ldd     ,x++
+        std     ,u++
+        rts
+
+field   fcb     0
+wobon   fcb     1
+prevkey fcb     $08
+
+        end     start

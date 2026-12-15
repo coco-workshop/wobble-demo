@@ -1,0 +1,15 @@
+# Changelog
+
+## v0.2.0 - 2026-12-14
+- Default encoder setting keeps the two fields close in brightness (`--flicker 4`): v0.1.0
+  flickered heavily on a real CoCo 3 -> RGBtoHDMI -> IPS LCD. Some edge shimmer remains (see README)
+- New encoder options: `--one-palette` (as in the original Wobblemode), `--kernel`
+  (bayer2/4/8, checker), `--antiphase` (experimental)
+- Colour count reports distinct averaged colours (unordered level pairs per channel)
+- Test tools on TESTS.DSK: FLKTEST (single-patch flicker test), LEVELS, FLICKER
+- tools: flickstat.py, levelcard.py, flickcard.py, xcheck.py, xpreview.py
+- README: flicker findings, differences from the original, verification status
+
+## v0.1.0 - 2026-12-14
+- First version (not published in a repo): GIME 320x225x16 line-pair display
+  (vertical offset + palette swap per field), encoder, BIN/DSK builder, SPHERES and CHART
