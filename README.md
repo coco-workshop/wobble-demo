@@ -51,12 +51,37 @@ Each BIN loads its 36,160-byte picture into physical `$60000–$68D3F` (MMU bloc
 | `LEVELS` | A steady level card (same palette on both fields): bands of red, green, blue and grey, levels 0–3 from left to right. With the wobble on, only the band edges move. |
 | `FLICKER` | The same 16 pairs as a 4×4 grid. Where you look on the screen affects the result, so `FLKTEST` is the better test. |
 
+## Plain 16-colour dithered pictures (`DITHER.DSK`, branch display-levels)
+
+This approach has no temporal mixing: one palette and one picture, shown by `VIEW16`, so nothing changes between fields and nothing can flicker. The colour depth comes from spatial dithering instead: serpentine Floyd–Steinberg error diffusion in linear light, with the 16 colours chosen from the 64 for each picture (`tools/dither16.py`).
+
+| program | picture | tuned for |
+|---|---|---|
+| `DSPHE` | SPHERES | RGBtoHDMI analog board, palette "RrGgBb (EGA)" |
+| `DCHRTE` | CHART | RGBtoHDMI analog board, palette "RrGgBb (EGA)" |
+| `DSPHX` | SPHERES | XRoar |
+| `DCHRTX` | CHART | XRoar |
+
+`LOADM"DSPHE":EXEC` and so on; RESET exits. The display path matters because it decides how bright each GIME level looks, and the palette is chosen to match it.
+
+Perceived error against the source (both images blurred with a 1-pixel Gaussian in linear light, then mean squared CIELAB difference; lower is better), measured in each display's own colours:
+
+| | SPHERES | CHART |
+|---|---|---|
+| dithered, RGBtoHDMI EGA | 13.0 | 33.4 |
+| dithered, XRoar | 14.7 | 37.6 |
+| v0.2.0 wobble, fields averaged (XRoar) | 96.6 | 181.2 |
+
+The blur is an assumption about how the eye blends neighbouring dots at viewing distance. Up close on a sharp display, the dither pattern is visible.
+
 ## Files
 
 | file | what |
 |---|---|
 | `src/wobble.asm` | 6809 display kernel (lwasm) |
 | `src/flktest.asm` | flicker test tool |
+| `src/view16.asm` | plain 16-colour viewer (no line shift, no palette swap) |
+| `tools/dither16.py`, `tools/dithercore.c` | spatial dither encoder for VIEW16 |
 | `tools/wobenc.py`, `tools/wobcore.c` | encoder: picture → `.WOB` (PA, PB, 226×160 bytes) |
 | `tools/mkbin.py` | builds the LOADM BIN (MMU-window segments) and DECB `.DSK` images |
 | `tools/scenes.py` | renders the two original test pictures |
@@ -88,6 +113,7 @@ These options are experimental:
 ## Verification status
 
 **Measured in XRoar 1.13.1** (CoCo 3, RGB):
+* VIEW16 (DSPHE, DCHRTE, DSPHX, DCHRTX): 10 captures each matched the encoded picture exactly, and all 10 were identical to each other.
 * Every capture of SPHERES, CHART, LEVELS and FLICKER matched the encoder's model of field A or field B exactly, pixel for pixel, with all 225 lines visible.
 * Captures alternated between the fields while the wobble was on.
 * With the wobble off (SPHERES, 97 timestamped captures over 5.2 s): field A for about 1.0 s after the key press, then B, A, B, A, with each switch 0.96–1.03 s after the last (capture timing accurate to about ±0.05 s). After SPACE again, the fields alternated every field.

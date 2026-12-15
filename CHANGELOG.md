@@ -5,6 +5,10 @@
   values by name: XRoar (2, 71, 166, 253, measured) or the RGBtoHDMI analog board with
   palette "RrGgBb (EGA)" (0, 85, 170, 255, from its source). `--levels` still overrides.
   Default unchanged (xroar); default build output identical to v0.2.0
+- VIEW16 (src/view16.asm): plain 16-colour 320x225 viewer, no temporal mixing
+- tools/dither16.py + dithercore.c: spatial dither encoder (serpentine Floyd-Steinberg in
+  linear light, palette search scored on blurred CIELAB error)
+- DITHER.DSK: SPHERES and CHART dithered for the RGBtoHDMI EGA palette and for XRoar
 
 ## v0.2.0 - 2026-12-14
 - Default encoder setting keeps the two fields close in brightness (`--flicker 4`): v0.1.0
